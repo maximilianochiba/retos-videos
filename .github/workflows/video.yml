@@ -16,10 +16,23 @@ jobs:
       J: ${{ github.event.client_payload.j }}
       S: ${{ github.event.client_payload.s }}
     steps:
+      # los paquetes de FFmpeg (de Ubuntu) quedan guardados en GitHub: desde el 2º video no se bajan ni se actualiza la lista
+      - name: FFmpeg guardado
+        uses: actions/cache@v4
+        with:
+          path: ~/ffdeb
+          key: ffmpeg-ubuntu-24.04-v1
       - name: Preparar
         run: |
           echo "::add-mask::$SRC"; echo "::add-mask::$DST"
-          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null)
+          if ! command -v ffmpeg >/dev/null; then
+            if ls ~/ffdeb/*.deb >/dev/null 2>&1 && sudo dpkg -i ~/ffdeb/*.deb >/dev/null 2>&1; then echo "FFmpeg desde lo guardado"
+            else
+              mkdir -p ~/ffdeb; sudo apt-get update -qq
+              sudo apt-get install -y -qq --no-install-recommends -o Dir::Cache::archives="$HOME/ffdeb" -o APT::Keep-Downloaded-Packages=true ffmpeg >/dev/null
+              sudo rm -rf ~/ffdeb/partial ~/ffdeb/lock; sudo chown -R "$USER" ~/ffdeb
+            fi
+          fi
           ffmpeg -version | head -1
       - name: Bajar el original
         run: |
