@@ -53,7 +53,7 @@ jobs:
           fi
           ffmpeg -hide_banner -loglevel error -y -i "$IN" -map 0:v:0 -map '0:a:0?' -map_metadata -1 \
             -vf "$VF,format=yuv420p" -fpsmax 30 \
-            -c:v libx264 -preset veryfast -crf 24 -maxrate 3M -bufsize 6M -profile:v high \
+            -c:v libx264 -preset medium -crf 26 -maxrate 3M -bufsize 6M -profile:v high \
             -c:a aac -b:a 128k -ac 2 "${COL[@]}" -movflags +faststart "$OUT"
           ls -l out.mp4
       - name: Subir
